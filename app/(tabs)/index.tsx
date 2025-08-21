@@ -1,75 +1,143 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Button from '../components/button';
+import Input from '../components/input';
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+export default function Index() {
+  const [nomeFilme, setNomeFilme] = useState("");
+  const [filmeData, setFilmeData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-export default function HomeScreen() {
+  const buscarFilme = async () => {
+    if (!nomeFilme) {
+      setError("Por favor, digite o nome de um filme.");
+      setFilmeData(null);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setFilmeData(null);
+
+    const apiKey = '39f0cbbd';
+    const apiUrl = `https://www.omdbapi.com/?t=${nomeFilme}&apikey=${apiKey}`;
+
+    try {
+      const response = await fetch(apiUrl);
+      if (!response.ok) {
+        throw new Error('Erro ao carregar os dados.');
+      }
+
+      const data = await response.json();
+      
+      if (data.Response === 'False') {
+        throw new Error(data.Error);
+      }
+
+      setFilmeData(data);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderContent = () => {        console.log(filmeData);
+    if (loading) {
+      return <Text style={styles.text}>Carregando...</Text>;
+    }
+
+    if (error) {
+      return <Text style={styles.text}>Erro: {error}</Text>;
+    }
+
+    if (filmeData) {
+      return (
+        <View style={styles.filmeContainer}>
+          { filmeData.Poster && (
+              <Image 
+                source={{ uri: filmeData.Poster }} 
+                style={styles.poster} 
+              />
+          )}
+          <Text style={styles.title}>{filmeData.Title}</Text>
+          <Text style={styles.text}>Ano: {filmeData.Year}</Text>
+          <Text style={styles.text}>Gênero: {filmeData.Genre}</Text>
+          <Text style={styles.text}>Diretor: {filmeData.Director}</Text>
+          <Text style={styles.text}>Atores: {filmeData.Actors}</Text>
+          <Text style={styles.plot}>{filmeData.Plot}</Text>
+        </View>
+      );
+    }
+    
+    return null;
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.titlePage}>Busca de Filmes</Text>
+    
+      <Input 
+        placeholder={'Digite o nome do filme...'}
+        keyboardType={'default'}
+        onChangeText={setNomeFilme} 
+        value={nomeFilme}
+      />
+
+      <Button label={'Buscar'} onPress={buscarFilme}/>
+      
+      {renderContent()}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  container: {
+    backgroundColor: 'rgba(17, 24, 39, 1)',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    padding: 20,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  filmeContainer: {
+    marginTop: 20,
+    alignItems: 'center',
+    padding: 15,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  titlePage: {
+    fontSize: 44,
+    fontWeight: 'bold',
+    color: 'rgba(45, 212, 191, 1)',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  text: {
+    fontSize: 16,
+    color: '#fff',
+    marginTop: 5,
+    textAlign: 'center',
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginBottom: 10,
+    color: '#fff',
+    textAlign: 'center',
+  },
+  plot: {
+    marginTop: 15,
+    fontStyle: 'italic',
+    color: '#ccc',
+    textAlign: 'center',
+  },
+  poster: {
+    borderRadius: 12,
+    width: 200,
+    height: 300,
+    resizeMode: 'contain',
+    marginBottom: 20,
   },
 });
