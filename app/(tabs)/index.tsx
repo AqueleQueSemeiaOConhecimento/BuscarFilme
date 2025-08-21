@@ -76,24 +76,33 @@ export default function Index() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.titlePage}>Busca de Filmes</Text>
-    
-      <Input 
-        placeholder={'Digite o nome do filme...'}
-        keyboardType={'default'}
-        onChangeText={setNomeFilme} 
-        value={nomeFilme}
-      />
-
-      <Button label={'Buscar'} onPress={buscarFilme}/>
+    <ScrollView contentContainerStyle={styles.containerScroll}>
+      <View style={styles.container}>
+        <Text style={styles.titlePage}>Busca de Filmes</Text>
       
-      {renderContent()}
+        <Input 
+          placeholder={'Digite o nome do filme...'}
+          keyboardType={'default'}
+          onChangeText={setNomeFilme} 
+          value={nomeFilme}
+        />
+
+        <Button label={'Buscar'} onPress={buscarFilme}/>
+        
+        {renderContent()}
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  containerScroll: {
+    backgroundColor: 'rgba(17, 24, 39, 1)',
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+  },
   container: {
     backgroundColor: 'rgba(17, 24, 39, 1)',
     alignItems: 'center',

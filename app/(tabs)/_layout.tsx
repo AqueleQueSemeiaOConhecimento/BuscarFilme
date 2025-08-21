@@ -30,7 +30,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="about"
         options={{
-          title: 'About',
+          title: 'Sobre',
           tabBarIcon: ({ color, focused }) => (
             <FontAwesome name={focused ? 'user-circle' : 'user-circle-o'} size={24} color={color} />
           ),
